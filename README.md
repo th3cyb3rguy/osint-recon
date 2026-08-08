@@ -1,14 +1,6 @@
-# OSINT RECON
-
 Passive OSINT reconnaissance for a single domain — subdomain enumeration, live host discovery, subdomain takeover checks, WHOIS, IP geolocation, and JavaScript secret scanning, all from public sources. Nothing in this script sends exploit traffic or actively probes target services.
 
-```
-┌───────────────────────────────┐
-│┏━┓┏━┓╻┏┓╻╺┳╸   ┏━┓┏━╸┏━╸┏━┓┏┓╻│
-│┃ ┃┗━┓┃┃┗┫ ┃    ┣┳┛┣╸ ┃  ┃ ┃┃┗┫│
-│┗━┛┗━┛╹╹ ╹ ╹    ╹┗╸┗━╸┗━╸┗━┛╹ ╹│
-└───────────────────────────────┘
-```
+![OSINT RECON](osint-recon.png)
 
 ## What it does
 
