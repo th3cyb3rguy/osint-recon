@@ -1,0 +1,24 @@
+# Scan output (default and custom output dirs)
+osint-recon-output/
+*/recon.log
+*/target_info.txt
+*/whois.txt
+*/ip_geolocation.txt
+*/subdomains.txt
+*/live_hosts.txt
+*/takeover_vuln.txt
+*/takeover_subzy_raw.log
+*/js_files.txt
+*/secrets.txt
+*/secrets_clean.txt
+*/secrets_unique.txt
+*/summary.txt
+
+# Temp files created during a scan
+.host_ip_pairs.tmp
+.batch_results.tmp
+.batch_chunk.tmp
+
+# OS junk
+.DS_Store
+Thumbs.db
