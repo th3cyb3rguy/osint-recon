@@ -1,4 +1,4 @@
-Passive OSINT reconnaissance for a single domain — subdomain enumeration, live host discovery, subdomain takeover checks, WHOIS, IP geolocation, and JavaScript secret scanning, all from public sources. Nothing in this script sends exploit traffic or actively probes target services.
+Passive OSINT reconnaissance for a single domain: subdomain enumeration, live host discovery, subdomain takeover checks, WHOIS, IP geolocation, and JavaScript secret scanning, all from public sources. Nothing in this script sends exploit traffic or actively probes target services.
 
 ![OSINT RECON](osint-recon.png)
 
@@ -114,4 +114,23 @@ MIT — see [LICENSE](LICENSE).
 
 ## Author
 
-Built by [th3cyb3rguy](https://th3cyb3rguy.com), with Claude (Anthropic) as a hands-on collaborator across planning, implementation, and debugging.
+Built by [th3cyb3rguy](https://th3cyb3rguy.com)
+
+# AI Transparency
+
+AI was used as an engineering assistant for:
+
+* brainstorming ideas
+* improving documentation
+* reviewing code
+* suggesting project architecture
+* refining templates
+
+All concept, implementation, testing, and validation were completed manually.
+
+<hr>
+
+## Support the Work
+Everything here is free. If it's helped you, consider supporting the work. Thank you.
+
+[![Support on Patreon](https://img.shields.io/badge/Support-Patreon-orange)](https://patreon.com/th3cyb3rguy)
