@@ -1,17 +1,17 @@
-Passive OSINT reconnaissance for a single domain: subdomain enumeration, live host discovery, subdomain takeover checks, WHOIS, IP geolocation, and JavaScript secret scanning, all from public sources. Nothing in this script sends exploit traffic or actively probes target services.
+OSINT reconnaissance for a single domain, passive by default: subdomain enumeration, WHOIS, IP geolocation, and JavaScript secret scanning from third-party sources. Live host probing and takeover checks connect to the target and only run with `--active`.
 
 ![OSINT RECON](osint-recon.png)
 
 ## What it does
 
 1. **Subdomain enumeration** — [subfinder](https://github.com/projectdiscovery/subfinder) + certificate transparency logs via [crt.sh](https://crt.sh), merged and deduplicated
-2. **Live host discovery** — [httpx](https://github.com/projectdiscovery/httpx) checks each subdomain for status code, title, detected tech, and resolved IP
-3. **Subdomain takeover check** — [subzy](https://github.com/PentestPad/subzy) flags dangling CNAMEs and known takeover fingerprints
-4. **JS secret scanning** — pulls historical JS files from the Wayback Machine and greps them for exposed API keys, tokens, and credentials
-5. **WHOIS** — registrar, registrant org, address, phone (when not redacted by the registrar/privacy proxy), creation/expiry dates
-6. **Passive IP geolocation** — every live host's IP (plus the domain's main IP) is deduplicated and geolocated in a single batched request to [ip-api.com](https://ip-api.com) — city, region, country, ISP, and ASN
+2. **Live host discovery** (`--active` only): [httpx](https://github.com/projectdiscovery/httpx) checks each subdomain for status code, title, detected tech, and resolved IP
+3. **Subdomain takeover check** (`--active` only): [subzy](https://github.com/PentestPad/subzy) flags dangling CNAMEs and known takeover fingerprints
+4. **JS secret scanning**: greps JS files listed by the Wayback Machine. Passive mode downloads the archived copies; `--active` downloads from the live target
+5. **WHOIS** — registrar, registrant org, creation/expiry dates
+6. **IP geolocation**: sends the discovered IPs to [ip-api.com](https://ip-api.com) in batches. Its free tier is plain HTTP, so this request is not encrypted
 
-Everything lands in a per-domain output directory as both raw files and a formatted `summary.txt`.
+Everything lands in a per-domain output directory as raw files plus `summary.txt`.
 
 ## Requirements
 
@@ -39,70 +39,38 @@ chmod +x recon.sh
 ## Usage
 
 ```bash
-./recon.sh <domain> [output_dir]
+./recon.sh [--active] <domain> [output_dir]
 ```
 
 - `domain` — target domain to scan (required)
-- `output_dir` — where to save results (optional). If you skip it, the script will prompt you at runtime with a generic default (`./osint-recon-output`) — no path is hardcoded.
+- `output_dir`: where to save results (optional, default `./osint-recon-output`)
 
 ```bash
 ./recon.sh example.com
 ./recon.sh example.com /home/user/recon-results
-```
-
-## Sample output
-
-```
-══════════════════════════════════════════════════════════════════
-                  Passive OSINT Recon Summary
-══════════════════════════════════════════════════════════════════
-
-Target               : example.com
-Output Directory     : ./osint-recon-output/example.com
-Scan Duration        : 00m 56s
-
-Registrar            : Example Registrar, LLC
-Registrant Org       : Redacted/Unknown
-Registrant Address   : Redacted/Unknown
-Registrant Phone     : Redacted/Unknown
-
-Main IP Address      : 93.184.216.34
-Geolocation          : Norwell, Massachusetts, United States
-ISP / ASN            : Edgecast Inc. (AS15133 Edgecast Inc.)
-Unique Live IPs      : 14 (see ip_geolocation.txt)
-
-Subfinder Results    : 41
-crt.sh Results       : 0
-Unique Subdomains    : 22
-Live Hosts           : 14
-
-Takeover Candidates  : ✓ None
-JavaScript Files     : 136
-Secrets Found        : ✓ None
-
-Overall Status       : PASS
-══════════════════════════════════════════════════════════════════
+./recon.sh --active example.com   # authorized targets only
 ```
 
 ## Output files
 
 | File | Contents |
 |---|---|
-| `target_info.txt` | Domain, main IP, WHOIS summary, geolocation |
-| `whois.txt` | Full raw WHOIS response |
-| `ip_geolocation.txt` | Every unique live IP, which hostnames share it, and its geolocation/ISP |
-| `subdomains.txt` | Deduplicated subdomain list (subfinder + crt.sh) |
-| `live_hosts.txt` | Live hosts with status, title, tech, IP |
-| `takeover_vuln.txt` | Potential subdomain takeover candidates |
-| `takeover_subzy_raw.log` | Raw subzy output |
-| `js_files.txt` | JS file URLs pulled from the Wayback Machine |
-| `secrets.txt` / `secrets_unique.txt` | Potential secrets found in JS files |
-| `summary.txt` | The formatted dashboard shown above |
-| `recon.log` | Full run log |
+| `summary.txt` | Run summary and status |
+| `subdomains.txt` | Deduplicated subfinder + crt.sh results |
+| `subfinder.txt` | Raw subfinder results |
+| `whois.txt` | Raw WHOIS response |
+| `ip_geolocation.txt` | IP, location, ISP, ASN |
+| `js_files.txt` | JS URLs from the Wayback Machine |
+| `secrets.txt` | Possible secrets with source URL |
+| `live_hosts.txt` | Live hosts (`--active` only) |
+| `takeover.txt` | Takeover candidates (`--active` only) |
+| `subzy.log` | Raw subzy output (`--active` only) |
 
 ## Ethical use
 
-This tool is built for **passive** reconnaissance only — it queries public data sources (DNS, certificate transparency, WHOIS, the Wayback Machine, third-party IP databases) and never sends exploit traffic, brute-forces directories, or actively probes target infrastructure beyond a standard HTTP request to check if a host is live. Only run this against domains you own or are explicitly authorized to test.
+**Passive mode** (default) makes no HTTP requests to the target. It queries third-party sources (subfinder sources, crt.sh, WHOIS, the Wayback Machine, ip-api.com). It does resolve the main domain with `dig`, and that DNS lookup can reach the target's nameservers.
+
+**Active mode** (`--active`) connects to target hosts. Only use it on domains you own or are explicitly authorized to test.
 
 ## Roadmap
 
@@ -118,19 +86,11 @@ Built by [th3cyb3rguy](https://th3cyb3rguy.com)
 
 # AI Transparency
 
-AI was used as an engineering assistant for:
-
-* brainstorming ideas
-* improving documentation
-* reviewing code
-* suggesting project architecture
-* refining templates
-
-All concept, implementation, testing, and validation were completed manually.
+AI assistants were used to write & review code and helped in the documentation for this project.
 
 <hr>
 
 ## Support the Work
 Everything here is free. If it's helped you, consider supporting the work. Thank you.
 
-[![Support on Patreon](https://img.shields.io/badge/Support-Patreon-orange)](https://patreon.com/th3cyb3rguy)
+[![Buy Me A Coffee](https://img.shields.io/badge/Support-BuyMeACoffee-yellow)](https://buymeacoffee.com/th3cyb3rguy)
